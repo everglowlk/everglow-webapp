@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { seo } from "@/content/site";
 import { Hero } from "@/components/sections/Hero";
 import { Marquee } from "@/components/sections/Marquee";
+import { Campaign } from "@/components/sections/Campaign";
 import { AboutTeaser } from "@/components/sections/AboutTeaser";
 import { WhyGrid } from "@/components/sections/WhyGrid";
 import { ServicesGrid } from "@/components/sections/ServicesGrid";
@@ -22,6 +23,7 @@ export default function HomePage() {
     <>
       <Hero />
       <Marquee />
+      <Campaign />
       <AboutTeaser />
       <WhyGrid />
       <ServicesGrid />

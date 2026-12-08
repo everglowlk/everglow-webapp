@@ -1,6 +1,7 @@
 "use server";
 
 import { contact } from "@/content/site";
+import { mailConfigured, sendNotification } from "@/lib/mailer";
 
 export type FormState = {
   status: "idle" | "success" | "error";
@@ -19,26 +20,19 @@ function field(formData: FormData, name: string, max = 200) {
 }
 
 /**
- * Sends a payload to the webhook named by `envKey` (Zapier, Make, Slack, a CRM, Resend relay…).
- * Without one: logs in development, and fails in production so nobody is told "sent" when it wasn't.
+ * Emails the submission to the EverGlow inbox (see src/lib/mailer.ts).
+ * Without SMTP settings: logs in development, and fails in production so nobody is told "sent" when it wasn't.
  */
-async function deliver(envKey: "ENQUIRY_WEBHOOK_URL" | "NEWSLETTER_WEBHOOK_URL", payload: Record<string, unknown>) {
-  const url = process.env[envKey];
-  if (url) {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(payload),
-      cache: "no-store",
-    });
-    if (!res.ok) throw new Error(`${envKey} responded ${res.status}`);
+async function deliver(mail: Parameters<typeof sendNotification>[0]) {
+  if (mailConfigured()) {
+    await sendNotification(mail);
     return;
   }
   if (process.env.NODE_ENV !== "production") {
-    console.info(`[${envKey} not set — development log only]`, payload);
+    console.info("[SMTP not configured — development log only]", mail.subject, Object.fromEntries(mail.rows));
     return;
   }
-  throw new Error(`${envKey} is not configured`);
+  throw new Error("SMTP_USER / SMTP_PASS are not configured");
 }
 
 export async function submitEnquiry(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -68,7 +62,19 @@ export async function submitEnquiry(_prev: FormState, formData: FormData): Promi
   }
 
   try {
-    await deliver("ENQUIRY_WEBHOOK_URL", { kind: "enquiry", submittedAt: new Date().toISOString(), ...values });
+    await deliver({
+      subject: `New enquiry: ${values.type} — ${values.name}`,
+      replyTo: `${values.name} <${values.email}>`,
+      rows: [
+        [contact.labels.name, values.name],
+        ["Company / Organisation", values.company],
+        [contact.labels.email, values.email],
+        [contact.labels.phone, values.phone],
+        [contact.labels.type, values.type],
+        [contact.labels.date, values.date],
+        [contact.labels.vision, values.vision],
+      ],
+    });
   } catch (error) {
     console.error("Enquiry delivery failed", error);
     return {
@@ -90,7 +96,14 @@ export async function subscribe(_prev: FormState, formData: FormData): Promise<F
     return { status: "error", message: "Please enter a valid email address.", values: { email } };
   }
   try {
-    await deliver("NEWSLETTER_WEBHOOK_URL", { kind: "newsletter", submittedAt: new Date().toISOString(), email });
+    await deliver({
+      subject: `New newsletter sign-up: ${email}`,
+      replyTo: email,
+      rows: [
+        ["Email", email],
+        ["Signed up", new Date().toISOString()],
+      ],
+    });
   } catch (error) {
     console.error("Newsletter delivery failed", error);
     return { status: "error", message: "Something went wrong — please try again shortly.", values: { email } };

@@ -4,6 +4,10 @@ import { projects, projectsIntro, seo } from "@/content/site";
 import { PageHero } from "@/components/sections/PageHero";
 import { ProjectShowcase } from "@/components/sections/ProjectShowcase";
 import { CtaBlock } from "@/components/sections/CtaBlock";
+import { SectionHeading } from "@/components/ui/SectionHeading";
+import { VideoGallery } from "@/components/media/VideoGallery";
+import { CldImage } from "@/components/media/CldImage";
+import { featuredPhoto, reels, reelsSection } from "@/content/media";
 import styles from "./work.module.css";
 
 export const metadata: Metadata = {
@@ -31,6 +35,34 @@ export default function WorkPage() {
           {projects.map((project, i) => (
             <ProjectShowcase key={project.slug} project={project} index={i} detailed />
           ))}
+        </div>
+      </section>
+
+      <section id="reels" className="section" aria-labelledby="reels-title">
+        <div className="container">
+          <SectionHeading
+            id="reels-title"
+            eyebrow={reelsSection.eyebrow}
+            title={reelsSection.title}
+            accent={reelsSection.accent}
+            intro={reelsSection.intro}
+          />
+
+          <figure className={styles.banner} data-reveal="scale" suppressHydrationWarning>
+            <CldImage
+              src={featuredPhoto.id}
+              alt={featuredPhoto.alt}
+              width={featuredPhoto.width}
+              height={featuredPhoto.height}
+              sizes="(min-width: 1400px) 1320px, calc(100vw - 2.5rem)"
+            />
+            <figcaption className={styles.bannerCaption}>
+              <span className="eyebrow">{featuredPhoto.kicker}</span>
+              <span>{featuredPhoto.caption}</span>
+            </figcaption>
+          </figure>
+
+          <VideoGallery films={reels} label="EverGlow event reels" />
         </div>
       </section>
 

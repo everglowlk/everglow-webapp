@@ -32,3 +32,36 @@
     grid-template-columns: repeat(3, 1fr);
   }
 }
+
+/* Featured panoramic photo above the reels. */
+.banner {
+  position: relative;
+  margin: 0 0 clamp(1.25rem, 3vw, 2rem);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  background: var(--abyss);
+}
+
+.banner img {
+  width: 100%;
+  height: auto;
+}
+
+.bannerCaption {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem 1.25rem 1.15rem;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  border-top: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(5, 46, 34, 0.35), rgba(3, 26, 20, 0.55));
+}
+
+@media (min-width: 720px) {
+  .bannerCaption {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 1.5rem;
+  }
+}

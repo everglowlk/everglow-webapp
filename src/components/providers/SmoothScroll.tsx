@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, type ReactNode } from "react";
+import { Suspense, useEffect, useRef, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { ReactLenis, useLenis } from "lenis/react";
 import "lenis/dist/lenis.css";
@@ -58,10 +58,16 @@ function AnchorLinks() {
 function RouteSync() {
   const pathname = usePathname();
   const lenis = useLenis();
+  const initial = useRef(true);
 
   useEffect(() => {
     if (!lenis) return;
     const hash = window.location.hash;
+    // On first load the browser has already positioned the page, and the visitor may be scrolling
+    // by the time scripts are ready on a slow device: only step in for a #hash target.
+    const firstRun = initial.current;
+    initial.current = false;
+    if (firstRun && !hash) return;
     const frame = requestAnimationFrame(() => {
       lenis.resize();
       const target = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
