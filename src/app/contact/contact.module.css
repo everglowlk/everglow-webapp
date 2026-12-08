@@ -1,0 +1,80 @@
+.layout {
+  display: grid;
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.formCard {
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border-radius: var(--radius-lg);
+}
+
+.formTitle {
+  margin-bottom: 2rem;
+}
+
+.details {
+  display: grid;
+  gap: 1.75rem;
+}
+
+.list {
+  display: grid;
+  gap: 1.15rem;
+}
+
+.list li {
+  display: grid;
+  grid-template-columns: 2.75rem 1fr;
+  gap: 1rem;
+  align-items: center;
+  color: var(--ink-soft);
+}
+
+.list a {
+  transition: color 0.3s;
+  overflow-wrap: anywhere;
+}
+
+.list a:hover {
+  color: var(--glow);
+}
+
+.list svg {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  color: var(--glow);
+}
+
+.note {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.1rem 1.25rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: rgba(0, 229, 176, 0.06);
+  color: var(--ink);
+}
+
+.note svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--glow);
+  flex-shrink: 0;
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: 1.45fr 0.85fr;
+    gap: 4rem;
+  }
+
+  .details {
+    position: sticky;
+    top: calc(var(--nav-h) + 2rem);
+  }
+}

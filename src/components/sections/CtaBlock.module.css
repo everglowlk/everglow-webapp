@@ -1,0 +1,65 @@
+.panel {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line-strong);
+  background: var(--abyss);
+  padding: clamp(2.5rem, 7vw, 6rem) clamp(1.5rem, 6vw, 5.5rem);
+  min-height: 26rem;
+  display: grid;
+  align-items: center;
+}
+
+.aurora {
+  position: absolute;
+  inset: -20%;
+  z-index: -2;
+  background:
+    radial-gradient(ellipse at 75% 60%, rgba(0, 229, 176, 0.85) 0%, rgba(0, 168, 132, 0.45) 18%, rgba(5, 80, 62, 0.35) 36%, transparent 62%),
+    radial-gradient(ellipse at 20% 0%, rgba(5, 46, 34, 0.9), transparent 55%);
+  animation: drift 16s var(--ease-in-out) infinite alternate;
+}
+
+.panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgba(3, 26, 20, 0.92) 0%, rgba(3, 26, 20, 0.55) 55%, rgba(3, 26, 20, 0) 100%);
+}
+
+.mark {
+  position: absolute;
+  right: clamp(-6rem, -4vw, -2rem);
+  bottom: -14%;
+  z-index: -1;
+  height: 115%;
+  width: auto;
+  color: rgba(239, 255, 248, 0.1);
+}
+
+.content {
+  display: grid;
+  justify-items: start;
+  gap: 1.5rem;
+  max-width: 44rem;
+}
+
+.title {
+  font-size: clamp(2.3rem, 5.2vw, 4.4rem);
+}
+
+.sub {
+  max-width: 34rem;
+  color: var(--ink-soft);
+}
+
+@keyframes drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(-6%, 4%, 0) scale(1.08);
+  }
+}

@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# EverGlow — website
 
-## Getting Started
-
-First, run the development server:
+Marketing site for **EverGlow**, a Colombo-based creative event management and production house.
+Built with Next.js 16 (App Router, Cache Components), [Lenis](https://lenis.dev) smooth scrolling and a three.js hero.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm run build && npm start
+npm run lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Pages
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Route | What it is |
+| --- | --- |
+| `/` | Home — hero, about teaser, why EverGlow, services, process, featured projects, testimonials, closing CTA (order from the copy deck's *Homepage Content Flow*) |
+| `/about` | Company story, the name, mission & vision, differentiators |
+| `/services` | All eight disciplines + process |
+| `/services/[slug]` | One page per service (statically generated), with its own SEO meta and CTA (weddings / corporate / universal) |
+| `/work` | NEXUS 26’, The Cozy Canvas, National Moments + the “In Action” social gallery |
+| `/contact` | Enquiry form (Server Action) + direct contact details. `?type=<service-slug>` preselects the event type |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Also generated: `sitemap.xml`, `robots.txt`, `icon.svg` favicon, Organization/LocalBusiness JSON-LD on the home page.
 
-## Learn More
+## Where things live
 
-To learn more about Next.js, take a look at the following resources:
+- **All copy** — `src/content/site.ts`, taken word for word from *EverGlow Website Copywriting & Content Deck*. Edit text there, not in components.
+- **Logo mark** — `src/content/brand-mark.ts` (paths) → `EGMark` / `Wordmark` in `src/components/ui/Logo.tsx`. Traced from the brand guidelines artwork; replace the paths with the official vector export when you have it (everything — favicon aside — updates from this one file; regenerate `src/app/icon.svg` and `public/brand/eg-mark.svg` too).
+- **Design tokens** — `src/app/globals.css` (palette Void `#040F0C`, Abyss `#031A14`, Forest `#052E22`, Teal `#00C49A`, Glow `#00E5B0`; Righteous for display, DM Sans for body).
+- **Hero 3D scene** — `src/components/three/HeroCanvas.tsx`: an aurora shader built on the signature radial gradient, the EG mark extruded in 3D, drifting light motes. Loaded client-side only; pauses off-screen and in hidden tabs; static frame under `prefers-reduced-motion`; CSS gradient fallback without WebGL.
+- **Smooth scroll** — `src/components/providers/SmoothScroll.tsx` (Lenis root + same-page `#anchor` links + route sync).
+- **Scroll effects** — `data-reveal` (fade/rise on enter) and `data-spotlight` (cursor glow) are wired globally by `src/components/providers/Effects.tsx`; the pinned horizontal process lives in `src/components/sections/Process.tsx`.
+- **Forms** — `src/app/actions.ts` (enquiry + newsletter Server Actions with server-side validation and a honeypot).
+- **Media** — `public/work/*` (cropped from the brand guidelines' social posts) and `public/video/cozy-canvas.mp4` (web-compressed from *Cozy Canvas Reel 01*).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Connecting the forms
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Copy `.env.example` to `.env.local` and set:
 
-## Deploy on Vercel
+- `ENQUIRY_WEBHOOK_URL` — receives each enquiry as JSON (Zapier, Make, a Slack workflow, a CRM, an email relay…).
+- `NEWSLETTER_WEBHOOK_URL` — receives `{ email }` sign-ups.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Without them, development logs submissions to the terminal; production tells the visitor to email/call directly rather than pretending the message was sent.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Before launch
+
+- [ ] **Testimonials are samples.** The copy deck marks them as written for layout. Replace them in `src/content/site.ts` with verified client quotes (or remove the section).
+- [ ] **Contact details disagree in the deck.** Contact page: `events@everglow.com`, `+94 72 971 0162`, site `www.everglow.lk`. Footer: `event.everglow@gmail.com`, `+94 76 408 7752`. Confirm which are current — and that the email domain (`everglow.com`) matches the site (`everglow.lk`).
+- [ ] Confirm the street address spelling (`35,18A Sri Vivekarama Mawatha, Wellampitiya 10600`) and office hours (not in the deck).
+- [ ] Service SEO meta for Dinner Dances, Sports, AV and Signature Experiences was written to match the deck's pattern (the deck only covers the others) — review.
+- [ ] Swap in higher-resolution project imagery (current tiles are cropped from the guidelines PDF) and the official vector logo.
+- [ ] Add an Open Graph share image (`src/app/opengraph-image.png`).
+- [ ] Set the webhook env vars on the host.
